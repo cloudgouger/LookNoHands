@@ -10,6 +10,7 @@ from mediapipe.tasks import python
 from mediapipe.tasks.python import vision
 from mediapipe.tasks.python.vision import drawing_utils as mp_tasks_drawing
 
+
 dataServer = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
 
 
@@ -31,17 +32,25 @@ def printResults(result: HandLandmarkerResult, output_image: mp.Image, timestamp
             angleX = landmarks[9].x - landmarks[0].x
             angleY = landmarks[9].y - landmarks[0].y
             angle = math.degrees(math.atan2(angleY, angleX)) + 90
-            xInterp = np.interp(landmarks[12].x, [0.15, 0.75], [0, 1])
-            yInterp = np.interp(landmarks[12].y, [0.15, 0.75], [0, 1])
+
+
+            xInterp = np.interp(landmarks[9].x, [0.38, 0.88], [0, 1])
+
+
+            yInterp = np.interp(landmarks[9].y, [0.42, 0.82], [0, 1])
+            #print(f"{landmarks[9].x}, {landmarks[9].y}")
+            print(f"\033[91m NORMALIZED CALIBRATED X: \033[0m {xInterp}, \n \033[91m NORMALIZED UNCALIBRATED Y: \033[0m {yInterp}")
             if landmarks[8].y > landmarks[5].y and landmarks[12].y > landmarks[9].y and landmarks[16].y > landmarks[13].y and landmarks[20].y > landmarks[17].y:
                 trigger = True
+                print("\033[94m fist clenched (scroll up/down) \033[0m")
             else: trigger = False
             if not isPinched:
                 if np.linalg.norm(landmarks[8].y - landmarks[4].y) < 0.021:
                     pinch = True
                     isPinched = True
-                    print(f"Pinched {np.linalg.norm(landmarks[8].y - landmarks[4].y)}")
-            elif np.linalg.norm(landmarks[8].y - landmarks[4].y) > 0.03 : pinch = False; isPinched = False; print("unpinched")
+                    print("\033[94m fingers pinched (click) \033[0m")
+                    #print(f"Pinched {np.linalg.norm(landmarks[8].y - landmarks[4].y)}")
+            elif np.linalg.norm(landmarks[8].y - landmarks[4].y) > 0.05 : pinch = False; isPinched = False
             if pinch == True and trigger == True:
                 pinch = False
             #print(trigger)
@@ -63,7 +72,8 @@ options = HandLandmarkerOptions(
     base_options=BaseOptions(model_asset_path="/Users/cloudgouger/Documents/personalProjects/tunnelML/hand_landmarker.task"),
     running_mode=VisionRunningMode.LIVE_STREAM,
     result_callback=printResults,
-    num_hands=2
+    num_hands=2,
+    min_tracking_confidence=0.8
     )
 
 
